@@ -1,0 +1,8 @@
+version: "3.9"
+services:
+  web:
+    # build: .
+    image: phungthevinh/luckyspin:latest
+    ports:
+      - "8081:80"
+    restart: always

@@ -1,0 +1,5 @@
+# Cấu hình Proxy để Netlify chuyển tiếp API (Tránh lỗi Mixed Content)
+/api/* http://103.124.92.230:8002/:splat  200
+
+# Cấu hình để React Router không bị lỗi 404 khi F5
+/* /index.html  200

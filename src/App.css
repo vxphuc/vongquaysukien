@@ -1,0 +1,283 @@
+/* App.css */
+body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000;
+}
+
+.lottery-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: url('/backgroudmain.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* --- SIDEBAR BÊN TRÁI --- */
+.ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 320px; /* Độ rộng của thanh menu trái */
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Căn giữa theo chiều dọc */
+    align-items: flex-start; /* Căn trái toàn bộ nội dung */
+    padding: 40px;
+    box-sizing: border-box;
+    z-index: 10;
+    /* Tạo nền mờ nhẹ để dễ nhìn chữ hơn nếu cần */
+    background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+}
+
+/* Cho phép click vào các phần tử con */
+.ui-overlay > * {
+    pointer-events: auto;
+    width: 100%; /* Các phần tử con chiếm hết bề ngang sidebar */
+    margin-bottom: 25px; /* Khoảng cách giữa các khối */
+}
+
+/* --- NÚT QUAY --- */
+.spin-button {
+    padding: 15px 0; /* Full width */
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(45deg, #FFC300, #FF5733);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 87, 51, 0.4);
+    transition: transform 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.spin-button:hover:not(.disabled) {
+    transform: translateX(5px); /* Hiệu ứng di chuyển nhẹ khi hover */
+}
+
+.spin-button.disabled {
+    background: #444;
+    color: #888;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* --- KHỐI INPUT (CÀI ĐẶT) --- */
+.input-container {
+    display: flex;
+    flex-direction: column; /* Xếp dọc các ô input */
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.input-group {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.input-group label {
+    color: #FFD700;
+    font-weight: 600;
+    font-size: 20px;
+    margin: 0;
+}
+
+.input-group input {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #FFD700;
+    font-size: 20px;
+    width: 80px; /* Input nhỏ gọn */
+    text-align: center;
+    background-color: #222;
+    color: #fff;
+    outline: none;
+}
+
+/* --- BẢNG KẾT QUẢ --- */
+.results-panel {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 20px;
+    border-radius: 15px;
+    border-left: 4px solid #FFD700; /* Viền vàng bên trái cho đẹp */
+    max-height: 78vh; /* Giới hạn chiều cao nếu nhiều kết quả */
+    overflow-y: auto;
+}
+
+.results-panel h3 {
+    color: #FFD700;
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 8px;
+}
+
+.results-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-start;
+}
+
+.result-ball {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #fff;
+    color: #d00000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    border: 2px solid #206a37;
+}
+.winner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000; /* Nằm trên cùng */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Quả bóng trúng giải to ở giữa */
+.winner-card {
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle at 30% 30%, #fff, #fdd835, #fbc02d);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 80px;
+    font-weight: bold;
+    color: #d32f2f;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.8), inset -10px -10px 20px rgba(0,0,0,0.2);
+    border: 5px solid #fff;
+    
+    /* Animation: Zoom từ nhỏ lên to -> Rung lắc -> Biến mất */
+    animation: popUpAndMove 2.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.winner-text {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Hiệu ứng chuyển động */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes popUpAndMove {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    40% {
+        transform: scale(1.2) rotate(0deg);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1);
+    }
+    80% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.2) translate(-500px, -500px); /* Bay về phía góc trái */
+        opacity: 0;
+    }
+}
+.ui-panel {
+    position: absolute;
+    /* top: 5%; */
+    height: 100%;
+    width: 410px; /* Độ rộng của các thanh menu */
+    pointer-events: none; /* Cho phép click xuyên qua vùng trống */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Căn giữa theo chiều dọc */
+    padding: 40px;
+    box-sizing: border-box;
+    z-index: 10;
+}
+
+/* Cho phép click vào các nút/input con */
+.ui-panel > * {
+    pointer-events: auto;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+/* --- PANEL BÊN TRÁI (KẾT QUẢ) --- */
+.panel-left {
+    left: 0;
+    align-items: flex-start; /* Căn nội dung sang trái */
+    /* background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%); */
+}
+
+/* --- PANEL BÊN PHẢI (NÚT & INPUT) --- */
+.panel-right {
+    right: 0;
+    align-items: flex-end; /* Căn nội dung sang phải */
+    /* background: linear-gradient(-90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%); */
+}
+
+/* --- NÚT QUAY (Giữ nguyên nhưng tinh chỉnh một chút) --- */
+.spin-button {
+    padding: 15px 0;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 12px;
+    margin-right: 25px; 
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(45deg, #FFC300, #FF5733);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 87, 51, 0.4);
+    transition: transform 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    width: 100%; /* Đảm bảo nút rộng hết panel */
+}
+
+/* --- KHỐI INPUT (CÀI ĐẶT) --- */
+.input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    /* Nếu panel bên phải căn lề phải, ta cần đảm bảo text bên trong input vẫn dễ đọc */
+    text-align: right; 
+}
+
+/* Nếu bạn muốn Input vẫn canh lề trái bên trong hộp của nó */
+.panel-right .input-container {
+    align-items: stretch;
+}
