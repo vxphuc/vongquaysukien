@@ -591,9 +591,9 @@ const Lottery3D = () => {
                   // 2. Nếu là số thì kiểm tra giới hạn
                   else if (!isNaN(Number(val))) {
                       let num = Number(val);
-                      
-                      // --- GIỚI HẠN TỐI ĐA 300 ---
-                      if (num > 300) num = 300; 
+
+                      // --- GIỚI HẠN TỐI ĐA 350 ---
+                      if (num > 350) num = 350; 
                       // ---------------------------
 
                       setSonguoithamdu(num);
@@ -604,12 +604,12 @@ const Lottery3D = () => {
               onBlur={() => {
                   let val = Number(songuoithamdu);
                   if (!val || val < 1) setSonguoithamdu(1);
-                  else if (val > 300) setSonguoithamdu(300); 
+                  else if (val > 350) setSonguoithamdu(350); 
                   else setSonguoithamdu(val);
               }}
             />
             <div style={{position: 'absolute', bottom: '-15px', right: '0', fontSize: '10px', color: '#777'}}>
-                (Tối đa: 300)
+                (Tối đa: 350)
             </div>
           </div>
           <div className="input-group">
