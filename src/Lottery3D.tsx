@@ -335,6 +335,32 @@ const Lottery3D = () => {
   const resultsRef = useRef<number[]>([]);
   const prizeListRef = useRef<number[]>([]);
   const [highlightWinner, setHighlightWinner] = useState<number | null>(null);
+  // --- 1. KHỞI TẠO ÂM THANH ---
+  // Dùng useRef để giữ nguyên đối tượng âm thanh, không bị tạo lại mỗi lần render
+  const spinAudio = useRef(new Audio('/spin.m4a')); 
+  const winAudio = useRef(new Audio('/win.mp3'));
+
+  // Cấu hình âm thanh khi mới vào trang
+  useEffect(() => {
+      // Nhạc quay thì cho lặp lại liên tục (loop)
+      spinAudio.current.loop = true; 
+      spinAudio.current.volume = 1.0; // Âm lượng to nhất
+
+      // Nhạc trúng thưởng không lặp
+      winAudio.current.loop = false;
+      winAudio.current.volume = 1.0;
+  }, []);
+  useEffect(() => {
+      if (isSpinning) {
+          // Đang quay: Reset nhạc về đầu và Bật
+          spinAudio.current.currentTime = 0;
+          spinAudio.current.play().catch(e => console.log("Chưa tương tác user nên trình duyệt chặn âm thanh", e));
+      } else {
+          // Dừng quay: Tắt nhạc quay
+          spinAudio.current.pause();
+      }
+  }, [isSpinning]);
+
 
   interface Batch {
       id: number;
@@ -527,7 +553,8 @@ const Lottery3D = () => {
         
         // 3. Kích hoạt hiệu ứng "Hiện to giữa màn hình" (UI)
         setHighlightWinner(newWinnerId);
-
+        winAudio.current.currentTime = 0;
+        winAudio.current.play().catch(e => console.log(e));
         // --- TẠO ĐỘ TRỄ ĐỂ CHỜ ANIMATION XONG MỚI CẬP NHẬT LIST ---
         setTimeout(() => {
             // Sau 2 giây (khớp với animation CSS), mới thêm vào danh sách kết quả
