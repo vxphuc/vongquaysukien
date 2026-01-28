@@ -137,7 +137,7 @@ const LotteryMachine = ({ isSpinning }: { isSpinning: boolean }) => {
     }
   });
 
-  const goldMaterial = <meshStandardMaterial color="#206a37" metalness={0.8} roughness={0.2} />;
+  const goldMaterial = <meshStandardMaterial color="#ededed" metalness={0.8} roughness={0.2} />;
 
   return (
     <group>
@@ -214,6 +214,14 @@ const LotteryMachine = ({ isSpinning }: { isSpinning: boolean }) => {
                {goldMaterial}
           </mesh>
           <mesh rotation={[17.3, 0, Math.PI/2]}>
+               <torusGeometry args={[CAGE_RADIUS, 0.03, 5, 100]} />
+               {goldMaterial}
+          </mesh>
+          <mesh rotation={[16.7, 0, Math.PI/2]}>
+               <torusGeometry args={[CAGE_RADIUS, 0.03, 5, 100]} />
+               {goldMaterial}
+          </mesh>
+          <mesh rotation={[17.8, 0, Math.PI/2]}>
                <torusGeometry args={[CAGE_RADIUS, 0.03, 5, 100]} />
                {goldMaterial}
           </mesh>
@@ -380,6 +388,41 @@ const Lottery3D = () => {
     return temp;
   }, [songuoithamdu]);
 
+  const deleteHistory = async () => {
+    try{
+      const res = await fetch('http://103.124.92.230:8002/xoa-toan-bo-ket-qua',{
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+            console.error("Lỗi khi xóa:", res.status);
+            return false;
+        }
+        return true;
+    } catch (error) {
+        console.error("Lỗi kết nối API xóa:", error);
+        return false;
+    }
+  }
+  const handleDeleteHistory = async () => {
+    if (!window.confirm("Bạn có chắc muốn xóa toàn bộ lịch sử trúng thưởng không?")) {
+        return;
+    }
+    setIsLoading(true);
+    const success = await deleteHistory();
+    if (success) {
+      setResults([]);
+      resultsRef.current = [];
+      setBatches([]);// Xóa danh sách chia đợt
+      setPrizeList([]);
+      prizeListRef.current = [];
+      setCurrentWinnerId(null);
+      setHighlightWinner(null);
+      alert("Đã xóa sạch lịch sử thành công!");
+    }else{
+      alert("Có lỗi xảy ra, không thể xóa lịch sử!");
+    }
+    setIsLoading(false);
+  };
   const startSpin = async () => {
     const totalBalls = Number(songuoithamdu);
     if (isSpinning || results.length >= totalBalls) return;
@@ -646,6 +689,16 @@ const Lottery3D = () => {
           className={`spin-button ${isSpinning || isLoading ? 'disabled' : ''}`}
         >
           {isLoading ? "ĐANG TẢI..." : isSpinning ? `ĐANG QUAY...` : "QUAY SỐ"}
+        </button>
+
+        <button 
+          onClick={handleDeleteHistory} // <--- Gán hàm mới vào đây
+          disabled={isSpinning || isLoading} // Không cho xóa khi đang quay
+          className={`spin-button ${isSpinning || isLoading ? 'disabled' : ''}`}
+          // Đổi màu nút xóa sang màu đỏ cho khác biệt (tùy chọn)
+          style={{ marginTop: '10px', background: 'linear-gradient(45deg, #ff3333, #990000)' }} 
+        >
+          {isLoading ? "ĐANG XỬ LÝ..." : "XÓA LỊCH SỬ"}
         </button>
       </div>
 
