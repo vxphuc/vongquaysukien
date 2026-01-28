@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const BALL_COUNT = 100;    // Số bóng
 const BALL_SIZE = 0.28;   // Kích thước bóng (nhỏ lại xíu cho hợp lồng)
 const CAGE_RADIUS = 2.9;  // Bán kính lồng (Đã thu nhỏ)
-const SPIN_DURATION = 4000;
+// const SPIN_DURATION = 4000;
 const CAGE_THICKNESS = 1; // Độ dày của thành lồng
 const CAGE_OFFSET_Y = 0.7;
 
@@ -321,6 +321,7 @@ const fetchHistory = async (): Promise<number[]> => {
 
 // --- 5. COMPONENT CHÍNH ---
 const Lottery3D = () => {
+  const [resetKey, setResetKey] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [results, setResults] = useState<number[]>([]);
   const [, setCurrentWinnerId] = useState<number | null>(null);
@@ -386,7 +387,7 @@ const Lottery3D = () => {
       });
     }
     return temp;
-  }, [songuoithamdu]);
+  }, [songuoithamdu, resetKey]);
 
   const deleteHistory = async () => {
     try{
@@ -417,6 +418,7 @@ const Lottery3D = () => {
       prizeListRef.current = [];
       setCurrentWinnerId(null);
       setHighlightWinner(null);
+      setResetKey(prev => prev + 1);
       alert("Đã xóa sạch lịch sử thành công!");
     }else{
       alert("Có lỗi xảy ra, không thể xóa lịch sử!");
@@ -475,7 +477,26 @@ const Lottery3D = () => {
     }
     
     setIsLoading(false);
-    timerRef.current = setTimeout(() => stopSpinAndPickWinner(), SPIN_DURATION);
+    const dynamicDuration = getDynamicSpinDuration(Number(soluongtrung));
+    
+    // console.log("Thời gian quay lượt này:", dynamicDuration, "ms");
+    timerRef.current = setTimeout(() => stopSpinAndPickWinner(), dynamicDuration);
+  };
+
+  const getDynamicSpinDuration = (count: number) => {
+      // Nếu quay 1 người -> Lâu nhất (8 giây)
+      if (count <= 1) return 8000; 
+      
+      // Nếu quay >= 30 người -> Nhanh nhất (2 giây)
+      if (count >= 30) return 2000;
+
+      // Nếu nằm trong khoảng 2 - 29 người: Tính toán giảm dần đều
+      // Công thức: Càng nhiều người thì thời gian càng giảm
+      // 8000 (max) - 2000 (min) = 6000ms chênh lệch
+      const step = 5000 / 29; 
+      const decreaseAmount = (count - 1) * step;
+      
+      return Math.floor(5000 - decreaseAmount);
   };
 
   const stopSpinAndPickWinner = () => {
@@ -544,7 +565,8 @@ const Lottery3D = () => {
                 setIsSpinning(true);
                 // Reset winner ID vật lý để sẵn sàng cho vòng sau (nếu muốn bóng cũ nằm yên thì không cần null dòng này, nhưng để an toàn cho logic chọn mới)
                 // setCurrentWinnerId(null); <--- Bỏ dòng này nếu muốn bóng cũ nằm im dưới lỗ
-                timerRef.current = setTimeout(() => stopSpinAndPickWinner(), SPIN_DURATION);
+                const loopDuration = getDynamicSpinDuration(Number(soluongtrung));
+                timerRef.current = setTimeout(() => stopSpinAndPickWinner(), loopDuration);
                 }, 500);
             } else {
                 timerRef.current = null;
@@ -720,7 +742,7 @@ const Lottery3D = () => {
           <LotteryMachine isSpinning={isSpinning} />
           {initialBalls.map((b) => (
             <PhysBall 
-                key={b.id} 
+                key={`${b.id}-${resetKey}`}
                 id={b.id} 
                 position={b.pos} 
                 color={b.color} 
