@@ -344,7 +344,7 @@ const Lottery3D = () => {
   useEffect(() => {
       // Nhạc quay thì cho lặp lại liên tục (loop)
       spinAudio.current.loop = true; 
-      spinAudio.current.volume = 1.0; // Âm lượng to nhất
+      spinAudio.current.volume = 2.0; // Âm lượng to nhất
 
       // Nhạc trúng thưởng không lặp
       winAudio.current.loop = false;
@@ -510,8 +510,8 @@ const Lottery3D = () => {
   };
 
   const getDynamicSpinDuration = (count: number) => {
-      // Nếu quay 1 người -> Lâu nhất (7 giây)
-      if (count <= 1) return 7000;
+      // Nếu quay 1 người -> Lâu nhất (5 giây)
+      if (count <= 1) return 5000;
       
       // Nếu quay >= 30 người -> Nhanh nhất (2 giây)
       if (count >= 30) return 2000;
@@ -519,7 +519,7 @@ const Lottery3D = () => {
       // Nếu nằm trong khoảng 2 - 29 người: Tính toán giảm dần đều
       // Công thức: Càng nhiều người thì thời gian càng giảm
       // 8000 (max) - 2000 (min) = 6000ms chênh lệch
-      const step = 5000 / 29; 
+      const step = 4000 / 29; 
       const decreaseAmount = (count - 1) * step;
       
       return Math.floor(5000 - decreaseAmount);
