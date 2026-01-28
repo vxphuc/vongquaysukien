@@ -484,8 +484,8 @@ const Lottery3D = () => {
   };
 
   const getDynamicSpinDuration = (count: number) => {
-      // Nếu quay 1 người -> Lâu nhất (8 giây)
-      if (count <= 1) return 8000; 
+      // Nếu quay 1 người -> Lâu nhất (7 giây)
+      if (count <= 1) return 7000;
       
       // Nếu quay >= 30 người -> Nhanh nhất (2 giây)
       if (count >= 30) return 2000;
