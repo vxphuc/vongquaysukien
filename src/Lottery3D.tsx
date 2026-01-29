@@ -344,7 +344,7 @@ const Lottery3D = () => {
   useEffect(() => {
       // Nhạc quay thì cho lặp lại liên tục (loop)
       spinAudio.current.loop = true; 
-      spinAudio.current.volume = 2.0; // Âm lượng to nhất
+      spinAudio.current.volume = 1.0; // Âm lượng to nhất
 
       // Nhạc trúng thưởng không lặp
       winAudio.current.loop = false;
