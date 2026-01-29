@@ -128,7 +128,8 @@ body, html {
 .results-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
+    padding-left: 5px;
     justify-content: flex-start;
 }
 
