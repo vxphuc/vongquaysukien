@@ -339,7 +339,7 @@ const Lottery3D = () => {
   // Dùng useRef để giữ nguyên đối tượng âm thanh, không bị tạo lại mỗi lần render
   const spinAudio = useRef(new Audio('/spin.m4a')); 
   const winAudio = useRef(new Audio('/win.mp3'));
-  
+  const bgMusic = useRef(new Audio('/nhacxoso.mp3'));
   // Cấu hình âm thanh khi mới vào trang
   useEffect(() => {
       // Nhạc quay thì cho lặp lại liên tục (loop)
@@ -349,6 +349,43 @@ const Lottery3D = () => {
       // Nhạc trúng thưởng không lặp
       winAudio.current.loop = false;
       winAudio.current.volume = 1.0;
+
+      // Nhạc nền
+      bgMusic.current.loop = true; // Cho lặp lại vô tận
+      bgMusic.current.volume = 0.4; // Giảm âm lượng nền
+      // Hàm thử phát nhạc an toàn
+      const tryPlayMusic = () => {
+          bgMusic.current.play().catch(() => {
+              console.log("Chờ người dùng tương tác để phát nhạc...");
+          });
+      };
+      tryPlayMusic();
+
+      // 3. Xử lý khi người dùng click (để vượt qua chặn Autoplay)
+      const onUserInteract = () => {
+          if (bgMusic.current.paused) {
+              tryPlayMusic();
+          }
+          window.removeEventListener('click', onUserInteract);
+      };
+      window.addEventListener('click', onUserInteract);
+
+      // --- 4. XỬ LÝ KHI CHUYỂN TAB (MỚI THÊM) ---
+      const handleVisibilityChange = () => {
+          if (document.hidden) {
+              // Nếu ẩn tab -> Tạm dừng nhạc
+              bgMusic.current.pause();
+          } else {
+              // Nếu mở lại tab -> Hát tiếp
+              tryPlayMusic();
+          }
+      };
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      return () => {
+          bgMusic.current.pause();
+          window.removeEventListener('click', onUserInteract);
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+      };
   }, []);
   useEffect(() => {
       if (isSpinning) {
@@ -800,6 +837,7 @@ const Lottery3D = () => {
         <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={20} blur={2} far={4} />
       </Canvas>
     </div>
+    
   );
 };
 
