@@ -155,14 +155,15 @@ body, html {
     width: 100vw;
     height: 100vh;
     background: rgba(0, 0, 0, 0.7);
-    z-index: 1000; /* Nằm trên cùng */
+    z-index: 1000;
     display: flex;
     justify-content: center;
     align-items: center;
     animation: fadeIn 0.3s ease-in;
+    padding-bottom: 200px;
+    box-sizing: border-box;
 }
 
-/* Quả bóng trúng giải to ở giữa */
 .winner-card {
     width: 200px;
     height: 200px;

@@ -918,14 +918,14 @@ const Lottery3D = () => {
               transform: 'translateY(-25%)', // Căn giữa theo chiều dọc so với bóng
               backgroundColor: 'rgba(0, 0, 0, 0.9)',
               color: '#FFD700',
-              padding: '8px 15px',
+              padding: '10px 20px',
               borderRadius: '6px',
               border: '1px solid #FFD700',
               zIndex: 9999,
               pointerEvents: 'none', // Để chuột không bị vướng vào tooltip
               whiteSpace: 'nowrap',
               boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
-              fontSize: '16px',
+              fontSize: '22px',
               fontWeight: 'bold'
           }}>
               {tooltip.name}
