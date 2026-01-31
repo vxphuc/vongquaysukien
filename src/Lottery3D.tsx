@@ -15,7 +15,7 @@ const CAGE_OFFSET_Y = 0.7;
 
 const BALL_COLORS = [
     "#FF5733", "#33FF57", "#3357FF", "#FF33A8", "#A833FF", 
-    "#33FFF5", "#FFC300", "#C70039", "#900C3F", "#b93434"
+    "#33FFF5", "#FFC300", "#C70039", "#900C3F", "#f70303"
 ];
 
 // --- 2. QUẢ BÓNG VẬT LÝ ---
@@ -23,7 +23,7 @@ interface BallProps {
     id: number;
     position: [number, number, number];
     color: string;
-    currentWinnerId: number | null; // Đổi tên cho rõ ràng
+    currentWinnerId: number | null;
     results: number[];              // Thêm cái này để biết lịch sử trúng
 }
 
@@ -271,30 +271,43 @@ interface PrizeApiRequest {
   songuoithamdu: number;
   soluongtrung: number;
 }
-const fetchPrizeList = async (params: PrizeApiRequest): Promise<void> => {
+interface WinnerInfo {
+    hovaten: string;
+    id: number;
+    stt: number;
+}
+interface SpinResponse {
+    ket_qua: number[];
+    ten: WinnerInfo[];
+}
+const fetchPrizeList = async (params: PrizeApiRequest): Promise<SpinResponse | null> => {
   try {
     const requestBody = {
         songuoithamdu: params.songuoithamdu,
         soluongtrung: params.soluongtrung
     };
 
-    // Chỉ gọi POST để server sinh số
-    await fetch('http://103.124.92.230:8002/quay-thuong', {
+    const response = await fetch('http://103.124.92.230:8002/quay-thuong', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requestBody)
     });
     
-    // Không cần return dữ liệu ở đây nữa vì sẽ dùng fetchHistory
+    if (!response.ok) return null;
+
+    // Trả về dữ liệu JSON có chứa danh sách tên
+    return await response.json(); 
   } catch (error) {
     console.error('Error triggering spin:', error);
+    return null;
   }
 };
 interface HistoryItem {
     sotrungthuong: number;
+    hovaten: string;
 }
 
-const fetchHistory = async (): Promise<number[]> => {
+const fetchHistory = async (): Promise<HistoryItem[]> => {
     try {
         const response = await fetch('http://103.124.92.230:8002/xem-lich-su-trung', {
             method: 'GET',
@@ -311,7 +324,7 @@ const fetchHistory = async (): Promise<number[]> => {
         console.log('Full History:', data);
 
         // Map từ array object [{sotrungthuong: 6}, ...] sang array number [6, ...]
-        return data.map(item => item.sotrungthuong);
+        return data;
 
     } catch (error) {
         console.error('Error fetching history:', error);
@@ -321,6 +334,9 @@ const fetchHistory = async (): Promise<number[]> => {
 
 // --- 5. COMPONENT CHÍNH ---
 const Lottery3D = () => {
+  // --- THÊM STATE ĐỂ HIỂN THỊ TÊN ---
+  const [currentWinnerName, setCurrentWinnerName] = useState<string | null>(null);
+  const winnerNamesMapRef = useRef<{[key: number]: string}>({});
   const [resetKey, setResetKey] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [results, setResults] = useState<number[]>([]);
@@ -335,6 +351,7 @@ const Lottery3D = () => {
   const resultsRef = useRef<number[]>([]);
   const prizeListRef = useRef<number[]>([]);
   const [highlightWinner, setHighlightWinner] = useState<number | null>(null);
+  const [tooltip, setTooltip] = useState<{ name: string, x: number, y: number } | null>(null);
   // --- 1. KHỞI TẠO ÂM THANH ---
   // Dùng useRef để giữ nguyên đối tượng âm thanh, không bị tạo lại mỗi lần render
   const spinAudio = useRef(new Audio('/spin.m4a')); 
@@ -407,28 +424,46 @@ const Lottery3D = () => {
   const [batches, setBatches] = useState<Batch[]>([]);
 
   useEffect(() => {
-      const initData = async () => {
-          const history = await fetchHistory();
-          if (history.length > 0) {
-              setResults(history);
-              resultsRef.current = history;
-          }
+    const loadInitialHistory = async () => {
+      const historyItems = await fetchHistory(); 
+      
+      if (historyItems && historyItems.length > 0) {
+        // 1. Lưu tên
+        historyItems.forEach(item => {
+            winnerNamesMapRef.current[item.sotrungthuong] = item.hovaten;
+        });
+
+        // 2. Chỉ lấy số để lưu vào results
+        const numberList = historyItems.map(item => item.sotrungthuong); // <--- ĐÚNG
+
+        setResults(numberList);
+        resultsRef.current = numberList;
+        // ...
       }
-      initData();
+    };
+    loadInitialHistory();
   }, []);
   
   useEffect(() => {
     const loadInitialHistory = async () => {
-      const history = await fetchHistory();
+      const historyItems = await fetchHistory(); // historyItems là mảng object
       
-      if (history && history.length > 0) {
-        setResults(history);
-        resultsRef.current = history;
+      if (historyItems && historyItems.length > 0) {
+        // 1. Cập nhật Map Tên (QUAN TRỌNG)
+        historyItems.forEach(item => {
+            winnerNamesMapRef.current[item.sotrungthuong] = item.hovaten;
+        });
+
+        // 2. Tách lấy mảng số để chạy logic game
+        const numberList = historyItems.map(item => item.sotrungthuong);
+
+        setResults(numberList);
+        resultsRef.current = numberList;
 
         setBatches([{
             id: 1, 
             name: "LỊCH SỬ CŨ", 
-            winners: history
+            winners: numberList
         }]);
       }
     };
@@ -507,20 +542,28 @@ const Lottery3D = () => {
     
     try {
         // BƯỚC 1: Gọi POST để server quay thưởng (Trigger)
-        await fetchPrizeList({
-            songuoithamdu: Number(songuoithamdu), // Ép kiểu
-            soluongtrung: Number(soluongtrung)    // Ép kiểu
+        const spinData = await fetchPrizeList({
+            songuoithamdu: Number(songuoithamdu),
+            soluongtrung: Number(soluongtrung)
         });
-
+        if (spinData && spinData.ten) {
+            spinData.ten.forEach(person => {
+                // Lưu vào map: ID số 2 tên là "Đinh Thị Thu Trang"
+                winnerNamesMapRef.current[person.id] = person.hovaten;
+            });
+        }
         // BƯỚC 2: Gọi GET để lấy toàn bộ lịch sử
-        const fullHistory = await fetchHistory();
-
+        const fullHistoryItems = await fetchHistory();
+        fullHistoryItems.forEach(item => {
+            winnerNamesMapRef.current[item.sotrungthuong] = item.hovaten;
+        });
+        const fullHistoryNumbers = fullHistoryItems.map(item => item.sotrungthuong);
         // BƯỚC 3: Lọc ra những số MỚI (có trong lịch sử nhưng chưa hiện trên bảng kết quả)
         // resultsRef.current chứa các số đã quay xong các vòng trước
         const currentDisplayed = resultsRef.current;
         
         // Tìm những số nằm trong history mà chưa nằm trong displayed
-        const newWinners = fullHistory.filter(num => !currentDisplayed.includes(num));
+        const newWinners = fullHistoryNumbers.filter(num => !currentDisplayed.includes(num));
 
         if (newWinners.length > 0) {
             console.log("New winners to animate:", newWinners);
@@ -590,6 +633,8 @@ const Lottery3D = () => {
         
         // 3. Kích hoạt hiệu ứng "Hiện to giữa màn hình" (UI)
         setHighlightWinner(newWinnerId);
+        const name = winnerNamesMapRef.current[newWinnerId] || "Không xác định";
+        setCurrentWinnerName(name);
         winAudio.current.currentTime = 0;
         winAudio.current.play().catch(e => console.log(e));
         // --- TẠO ĐỘ TRỄ ĐỂ CHỜ ANIMATION XONG MỚI CẬP NHẬT LIST ---
@@ -617,7 +662,7 @@ const Lottery3D = () => {
             });
             // Tắt hiệu ứng giữa màn hình
             setHighlightWinner(null);
-
+            setCurrentWinnerName(null);
             // --- LOGIC LẶP LẠI (Dời vào trong setTimeout) ---
             spinsRemainingRef.current -= 1;
             const remaining = spinsRemainingRef.current;
@@ -648,10 +693,27 @@ const Lottery3D = () => {
   return (
     <div className="lottery-container">
       {highlightWinner !== null && (
-          <div className="winner-overlay">
+          <div className="winner-overlay" style={{ flexDirection: 'column' }}>
               <div className="winner-card">
                   <span className="winner-text">{highlightWinner}</span>
               </div>
+              {currentWinnerName && (
+                  <div style={{
+                      marginTop: '30px',
+                      color: '#fff',
+                      fontSize: '40px',
+                      fontWeight: 'bold',
+                      textShadow: '0 0 10px #FFD700',
+                      textAlign: 'center',
+                      background: 'rgba(0,0,0,0.6)',
+                      padding: '10px 30px',
+                      borderRadius: '10px',
+                      border: '1px solid #FFD700',
+                      animation: 'fadeIn 0.5s ease-out'
+                  }}>
+                      {currentWinnerName}
+                  </div>
+              )}
           </div>
       )}
 
@@ -682,7 +744,19 @@ const Lottery3D = () => {
                         {/* Danh sách bóng trong đợt này */}
                         <div className="results-list">
                             {batch.winners.map(id => (
-                                <div key={id} className="result-ball"> {/* Chỉnh bóng nhỏ lại xíu cho gọn */}
+                                <div key={id} className="result-ball"
+                                onMouseEnter={(e) => {
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        const name = winnerNamesMapRef.current[id] || "Chưa cập nhật tên";
+                                        // Hiển thị tooltip bên phải quả bóng
+                                        setTooltip({ 
+                                            name: name, 
+                                            x: rect.right + 10, 
+                                            y: rect.top 
+                                        });
+                                    }}
+                                    onMouseLeave={() => setTooltip(null)}
+                                > {/* Chỉnh bóng nhỏ lại xíu cho gọn */}
                                     {id}
                                 </div>
                             ))}
@@ -836,6 +910,39 @@ const Lottery3D = () => {
         {/* Bóng đổ dưới sàn */}
         <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={20} blur={2} far={4} />
       </Canvas>
+      {tooltip && (
+          <div style={{
+              position: 'fixed',
+              top: tooltip.y,
+              left: tooltip.x,
+              transform: 'translateY(-25%)', // Căn giữa theo chiều dọc so với bóng
+              backgroundColor: 'rgba(0, 0, 0, 0.9)',
+              color: '#FFD700',
+              padding: '8px 15px',
+              borderRadius: '6px',
+              border: '1px solid #FFD700',
+              zIndex: 9999,
+              pointerEvents: 'none', // Để chuột không bị vướng vào tooltip
+              whiteSpace: 'nowrap',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
+              fontSize: '16px',
+              fontWeight: 'bold'
+          }}>
+              {tooltip.name}
+              {/* Mũi tên chỉ sang trái (Trang trí) */}
+              <div style={{
+                  position: 'absolute',
+                  left: '-6px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: 0, 
+                  height: 0, 
+                  borderTop: '6px solid transparent',
+                  borderBottom: '6px solid transparent', 
+                  borderRight: '6px solid #FFD700' 
+              }}/>
+          </div>
+      )}
     </div>
     
   );

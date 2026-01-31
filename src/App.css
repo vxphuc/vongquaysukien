@@ -146,6 +146,7 @@ body, html {
     font-weight: bold;
     box-shadow: 0 2px 5px rgba(0,0,0,0.5);
     border: 2px solid #206a37;
+    cursor: pointer;
 }
 .winner-overlay {
     position: fixed;
