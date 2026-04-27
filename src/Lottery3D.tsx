@@ -287,7 +287,7 @@ const fetchPrizeList = async (params: PrizeApiRequest): Promise<SpinResponse | n
         soluongtrung: params.soluongtrung
     };
 
-    const response = await fetch('http://103.124.92.230:8002/quay-thuong', {
+    const response = await fetch('http://103.124.92.230:8011/quay-thuong', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requestBody)
@@ -309,7 +309,7 @@ interface HistoryItem {
 
 const fetchHistory = async (): Promise<HistoryItem[]> => {
     try {
-        const response = await fetch('http://103.124.92.230:8002/xem-lich-su-trung', {
+        const response = await fetch('http://103.124.92.230:8011/xem-lich-su-trung', {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -489,7 +489,7 @@ const Lottery3D = () => {
 
   const deleteHistory = async () => {
     try{
-      const res = await fetch('http://103.124.92.230:8002/xoa-toan-bo-ket-qua',{
+      const res = await fetch('http://103.124.92.230:8011/xoa-toan-bo-ket-qua',{
         method: 'DELETE',
       })
       if (!res.ok) {
