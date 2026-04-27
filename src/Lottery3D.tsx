@@ -489,7 +489,7 @@ const Lottery3D = () => {
 
   const deleteHistory = async () => {
     try{
-      const res = await fetch('http://103.124.92.230:8011/xoa-toan-bo-ket-qua',{
+      const res = await fetch('http://103.124.92.230:8021/xoa-toan-bo-ket-qua',{
         method: 'DELETE',
       })
       if (!res.ok) {
